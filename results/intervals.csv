@@ -1,0 +1,5 @@
+delta,metric,average,low,high
+adaptive-minus-matched,cpu_mae,-0.202422,-0.225522,-0.178344
+adaptive-minus-matched,cpu_missed,0.213333,-0.066667,0.5
+adaptive-minus-matched,gpu_mae,-0.008433,-0.0132,-0.003911
+adaptive-minus-matched,load_mae,0.219778,0.1478,0.294278
