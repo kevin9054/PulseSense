@@ -13,7 +13,7 @@ def clamp(v):
     return round(max(0, min(100, v)))
 
 
-def synthetic(kind, seed, seconds=600):
+def synthetic(kind, seed, seconds=600, *, inject=True):
     """Stress cases for scheduling. Parameters are deliberately NOT calibrated to a PC."""
     if kind not in SCENARIOS:
         raise ValueError(kind)
@@ -47,6 +47,8 @@ def synthetic(kind, seed, seconds=600):
         g += (38 + 0.43 * gpu - g) * 0.14 + rng.gauss(0, 0.55)
         # Inject a failure mode: an isolated one-tick hot reading with little warning.
         spike = 43 if mode == 'bursts' and rng.random() < 0.045 else 0
+        if not inject:  # consume the same random variates for paired sensitivity tests
+            spike = 0
         jobs.append(Sample(round(c + spike), cpu, 26 + cpu, round(g), gpu, 10 + 2 * gpu,
                            clamp(32 + 0.18 * cpu + rng.gauss(0, 1)), clamp(20 + 0.5 * gpu)))
     return jobs

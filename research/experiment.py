@@ -57,12 +57,15 @@ def paired_ci(rows):
 def suite(out):
     full = blank(EVENTS)
     rows, pairs = [], []
+    without_spikes = blank(EVENTS)
     for j, name in enumerate(SCENARIOS):
         group = blank(EVENTS)
         for i in range(30):
             seed = 10000 + 100*j + i
             trace = synthetic(name, seed)
             scores = run_one(trace, EVENTS, [group, full])
+            paired = synthetic(name, seed, inject=False) if name in ('bursts', 'mixed') else trace
+            run_one(paired, EVENTS, [without_spikes])
             a = scores['adaptive'].signals
             b = scores['matched'].signals
 
@@ -79,6 +82,7 @@ def suite(out):
     print(f'Worker intervals: {lo:.4f} .. {hi:.4f} s')
     save(out/'summary.csv', summary + collect('worker', worker))
     save(out/'scenarios.csv', rows)
+    save(out/'sensitivity.csv', collect('without_spikes', without_spikes))
     save(out/'pairs.csv', pairs)
     save(out/'intervals.csv', list(paired_ci(pairs)))
     return summary
