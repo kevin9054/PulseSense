@@ -15,4 +15,9 @@ local/
 LibreHardwareMonitor*
 *.csv
 !data/worker.csv
-!results/*.csv
+!results/cost.csv
+!results/intervals.csv
+!results/pairs.csv
+!results/scenarios.csv
+!results/sensitivity.csv
+!results/summary.csv
