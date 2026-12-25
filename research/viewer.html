@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseSense · 取樣重播</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1090px;padding:32px 4%;background:#0b1726;color:#e6eff8;font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,nav,footer,.legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header,footer{justify-content:space-between}h1{font-size:clamp(23px,4vw,33px);margin:12px 0}small,p,#source{color:#abc0d6}
+b{letter-spacing:2px}b,.sample{color:#54e1ca}.ref{color:#ffbb71}
+button,select{font:inherit;padding:7px 12px;border:1px solid #50677a;border-radius:7px;background:#132a40;color:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover,select:hover{border-color:#54e1ca}
+section{margin:24px 0 14px;padding:22px;background:#101f32;border:1px solid #24384d;border-radius:16px}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 24px}dd{margin:0;font-size:clamp(20px,3vw,28px);font-weight:650}dt{color:#abc0d6;font-size:14px}
+svg{width:100%;display:block;margin:8px auto;min-width:600px}.plot{overflow:auto}
+input{flex:1;min-width:120px;accent-color:#54e1ca}#note{min-height:1.7em;color:#ffbb71}
+@media(max-width:670px){dl{grid-template-columns:repeat(2,1fr)}section{padding:12px}nav,footer{gap:8px}}
+</style>
+<header><b>PULSESENSE</b><span id="source"></span></header>
+<h1>兩次讀取之間，螢幕錯過了什麼？</h1>
+<nav>
+<label>資料 <select id="trace"></select></label>
+<label>策略 <select id="method"></select></label>
+<button id="skip">下一個漏報 →</button>
+</nav>
+<section>
+<dl>
+<div><dt>全段讀取次數</dt><dd id="reads"></dd></div>
+<div><dt>傳送幀數</dt><dd id="frames"></dd></div>
+<div><dt>平均絕對誤差</dt><dd id="mae"></dd></div>
+<div><dt>漏報事件數</dt><dd id="missed"></dd></div>
+</dl>
+<div class="legend"><span class="ref">━ 每秒參考值</span><span class="sample">● 傳送點與螢幕顯示值</span><span id="axis"></span></div>
+<div class="plot"><svg id="plot" viewBox="0 0 960 280" role="img" aria-label="參考訊號和保持上一筆讀值的階梯圖"></svg></div>
+<footer><button id="back" aria-label="往前一秒">−1 s</button><input type="range" min="0" step="1" id="offset" aria-label="起始秒數"><button id="next" aria-label="往後一秒">+1 s</button><output id="range"></output></footer>
+<div id="note" aria-live="polite"></div>
+</section>
+<small id="explain"></small>
+<p>圖上每一格時間代表一個 1 Hz 參考點。上方統計涵蓋所選的整條紀錄，切換視窗不會改變統計值。閾值只用於實驗。模擬曲線並非這台電腦的實測溫度。</p>
+<script>
+const data=/*DATA*/null;
+const el=id=>document.getElementById(id);
+const names={idle:'待機',interactive:'互動負載',gaming:'持續高負載',bursts:'短暫尖峰',mixed:'混合負載',worker:'程序使用率',cpu_temp:'CPU 溫度',gpu_temp:'GPU 溫度',cpu_load:'CPU 使用率'};
+const labels={fixed1:'固定 1 秒',fixed2:'固定 2 秒',fixed3:'固定 3 秒',threshold:'閾值',adaptive:'自適應',matched:'同預算均勻取樣',delta:'每秒讀取，變化時送出'};
+const trace=el('trace'),method=el('method'),offset=el('offset');
+for(let k of Object.keys(data))trace.add(new Option(names[k],k));
+for(let k of Object.keys(labels))method.add(new Option(labels[k],k));
+trace.value=data.bursts?'bursts':Object.keys(data)[0];
+method.value='adaptive';
+function render(){
+  let d=data[trace.value],p=d.policies[method.value],v=d.values,n=v.length;
+  let unit=d.signal==='cpu_load'?'%':'°C',lo=unit==='%'?0:Math.min(30,v.reduce((a,b)=>Math.min(a,b))),hi=Math.max(100,10*Math.ceil(v.reduce((a,b)=>Math.max(a,b),0)/10));
+  let first=Number(offset.value),last=Math.min(first+15,n-1);
+  el('source').textContent=d.source;
+  el('reads').textContent=p.reads+' / '+n;
+  el('frames').textContent=p.ticks.length;
+  el('mae').textContent=p.mae.toFixed(3)+(unit==='%'?' 百分點':unit);
+  el('missed').textContent=p.missed.length;
+  el('axis').textContent=names[d.signal]+' · 閾值 '+d.limit+unit;
+  el('range').textContent=first+' – '+last+' s';
+  el('skip').disabled=!p.missed.length;
+  el('back').disabled=first===0;
+  el('next').disabled=last===n-1;
+  let ticks=new Set(p.ticks),shown=[],held=v[0];
+  for(let t=0;t<n;t++){if(ticks.has(t))held=v[t];shown.push(held)}
+  let sx=t=>70+850*(t-first)/(last-first), sy=y=>232-201*(y-lo)/(hi-lo);
+  let svg='';
+  for(let y of [lo,d.limit,hi]){
+    svg+='<path d="M70 '+sy(y)+'H920" stroke="#526a80" stroke-dasharray="6 5"/><text fill="#bcd0df" x="58" text-anchor="end" y="'+(sy(y)+5)+'">'+y+unit+'</text>'
+  }
+  for(let t=first;t<=last;t++){
+    if((t-first)%3===0)svg+='<text x="'+sx(t)+'" y="262" fill="#bcd0df" text-anchor="middle">'+t+'s</text>';
+    if(p.missed.includes(t))svg+='<rect x="'+(sx(t)-4)+'" y="18" width="10" height="220" fill="#fe8077" opacity=".23"/>';
+  }
+  for(let [ys,col] of [[v,'#ffbb71'],[shown,'#54e1ca']]){
+    let line='M70 '+sy(ys[first]);
+    for(let t=first+1;t<=last;t++)line+='H'+sx(t)+'V'+sy(ys[t]);
+    svg+='<path fill="none" stroke="'+col+'" stroke-width="3" d="'+line+'"/>';
+  }
+  for(let t=first;t<=last;t++)if(ticks.has(t))svg+='<circle cx="'+sx(t)+'" cy="'+sy(v[t])+'" r="5" fill="#54e1ca" stroke="#101f32"/>';
+  el('plot').innerHTML=svg;
+  let t=p.missed.find(t=>t>=first&&t<=last);
+  el('note').textContent=t===undefined?'此視窗沒有新的漏報事件。':'第 '+t+' 秒發生漏報，參考值 '+v[t]+unit+'，螢幕保留 '+shown[t]+unit+'。';
+  el('explain').textContent=({matched:'離線對照組先取得自適應策略的全段讀取次數，再均勻分配。',delta:'每秒讀取資料，累積變化達門檻或距上次傳送 3 秒時才送出。',adaptive:'依已觀察到的溫度、變化速度和負載，決定下一次等候 1、2 或 3 秒。',threshold:'高負載或高溫時每秒讀取，其他時候每 3 秒讀取。'})[method.value]||'依固定間隔讀取並立即傳送。';
+}
+function reset(){
+  offset.max=Math.max(0,data[trace.value].values.length-16);
+  offset.value=trace.value==='bursts'?33:0;
+  render();
+}
+trace.onchange=reset;method.onchange=render;offset.oninput=render;
+el('skip').onclick=()=>{
+  let m=data[trace.value].policies[method.value].missed;
+  let t=m.find(t=>t>Number(offset.value)+7)??m[0];
+  offset.value=Math.min(Number(offset.max),Math.max(0,t-7));render()
+};
+el('back').onclick=()=>{offset.stepDown();render()};
+el('next').onclick=()=>{offset.stepUp();render()};
+reset();
+</script>
+</html>

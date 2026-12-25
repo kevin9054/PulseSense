@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 504" width="1040" height="504" role="img">
+<title>Simulated CPU temperatures. Sampling less often can miss a one-second peak.</title>
+<rect width="1040" height="504" fill="#101e30" rx="18"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" fill="#edf5fa">
+<text x="40" y="37" font-size="14" fill="#54e1ca" font-weight="700" text-anchor="start">PULSESENSE    /    1 Hz SYNTHETIC REPLAY</text>
+<text x="40" y="80" font-size="30" fill="#ffffff" font-weight="700" text-anchor="start">A 1-second spike between two reads</text>
+<text x="1000" y="78" font-size="16" fill="#a8bfd2" font-weight="400" text-anchor="end">Burst trace  ·  seed 10300</text>
+<line x1="90" y1="300.0" x2="990" y2="300.0" stroke="#304258" stroke-width="1" stroke-dasharray="none"/>
+<text x="76" y="305.0" font-size="14" fill="#a8bfd2" font-weight="400" text-anchor="end">40°C</text>
+<line x1="90" y1="236.0" x2="990" y2="236.0" stroke="#304258" stroke-width="1" stroke-dasharray="none"/>
+<text x="76" y="241.0" font-size="14" fill="#a8bfd2" font-weight="400" text-anchor="end">60°C</text>
+<line x1="90" y1="172.0" x2="990" y2="172.0" stroke="#94644c" stroke-width="1" stroke-dasharray="6 5"/>
+<text x="76" y="177.0" font-size="14" fill="#a8bfd2" font-weight="400" text-anchor="end">80°C</text>
+<text x="980" y="163.0" font-size="14" fill="#ffbb71" font-weight="400" text-anchor="end">Event threshold</text>
+<line x1="90" y1="119" x2="90" y2="308" stroke="#304258" stroke-width="1" stroke-dasharray="none"/>
+<text x="90" y="332" font-size="15" fill="#a8bfd2" font-weight="400" text-anchor="middle">33s</text>
+<line x1="270" y1="119" x2="270" y2="308" stroke="#304258" stroke-width="1" stroke-dasharray="none"/>
+<text x="270" y="332" font-size="15" fill="#a8bfd2" font-weight="400" text-anchor="middle">36s</text>
+<line x1="450" y1="119" x2="450" y2="308" stroke="#304258" stroke-width="1" stroke-dasharray="none"/>
+<text x="450" y="332" font-size="15" fill="#a8bfd2" font-weight="400" text-anchor="middle">39s</text>
+<line x1="630" y1="119" x2="630" y2="308" stroke="#304258" stroke-width="1" stroke-dasharray="none"/>
+<text x="630" y="332" font-size="15" fill="#a8bfd2" font-weight="400" text-anchor="middle">42s</text>
+<line x1="810" y1="119" x2="810" y2="308" stroke="#304258" stroke-width="1" stroke-dasharray="none"/>
+<text x="810" y="332" font-size="15" fill="#a8bfd2" font-weight="400" text-anchor="middle">45s</text>
+<line x1="990" y1="119" x2="990" y2="308" stroke="#304258" stroke-width="1" stroke-dasharray="none"/>
+<text x="990" y="332" font-size="15" fill="#a8bfd2" font-weight="400" text-anchor="middle">48s</text>
+<path d="M90 287.2 H150 V290.4 H210 V287.2 H270 V280.8 H330 V280.8 H390 V284.0 H450 V280.8 H510 V280.8 H570 V136.8 H630 V271.2 H690 V271.2 H750 V277.6 H810 V277.6 H870 V277.6 H930 V280.8 H990 V280.8" fill="none" stroke="#ffbb71" stroke-width="2.5"/>
+<path d="M90 287.2 H150 V287.2 H210 V287.2 H270 V280.8 H330 V280.8 H390 V280.8 H450 V280.8 H510 V280.8 H570 V280.8 H630 V271.2 H690 V271.2 H750 V271.2 H810 V277.6 H870 V277.6 H930 V277.6 H990 V280.8" fill="none" stroke="#54e1ca" stroke-width="4"/>
+<circle cx="90" cy="287.2" r="5.5" stroke="#101e30" stroke-width="2" fill="#54e1ca"/>
+<circle cx="270" cy="280.8" r="5.5" stroke="#101e30" stroke-width="2" fill="#54e1ca"/>
+<circle cx="450" cy="280.8" r="5.5" stroke="#101e30" stroke-width="2" fill="#54e1ca"/>
+<circle cx="630" cy="271.2" r="5.5" stroke="#101e30" stroke-width="2" fill="#54e1ca"/>
+<circle cx="810" cy="277.6" r="5.5" stroke="#101e30" stroke-width="2" fill="#54e1ca"/>
+<circle cx="990" cy="280.8" r="5.5" stroke="#101e30" stroke-width="2" fill="#54e1ca"/>
+<text x="600" y="125.80000000000001" font-size="17" fill="#ffbb71" font-weight="700" text-anchor="middle">91°C</text>
+<text x="442" y="264.8" font-size="14" fill="#54e1ca" font-weight="700" text-anchor="end">46°</text>
+<text x="640" y="255.2" font-size="14" fill="#54e1ca" font-weight="700" text-anchor="start">49°</text>
+<line x1="90" y1="363" x2="122" y2="363" stroke="#ffbb71" stroke-width="4" stroke-dasharray="none"/>
+<text x="134" y="369" font-size="16" fill="#e5eff7" font-weight="400" text-anchor="start">1 Hz reference</text>
+<line x1="315" y1="363" x2="347" y2="363" stroke="#54e1ca" stroke-width="4" stroke-dasharray="none"/>
+<text x="359" y="369" font-size="16" fill="#e5eff7" font-weight="400" text-anchor="start">Adaptive display  ·  dots mark reads</text>
+<line x1="40" y1="391" x2="1000" y2="391" stroke="#304258" stroke-width="1" stroke-dasharray="none"/>
+<text x="40" y="430" font-size="15" fill="#a8bfd2" font-weight="700" text-anchor="start">ALL 150 TRACES</text>
+<text x="40" y="459" font-size="15" fill="#a8bfd2" font-weight="400" text-anchor="start">Compared with 1 Hz</text>
+<text x="315" y="437" font-size="27" fill="#ffffff" font-weight="700" text-anchor="start">33.76%</text>
+<text x="315" y="466" font-size="15" fill="#a8bfd2" font-weight="400" text-anchor="start">less serial payload</text>
+<text x="560" y="437" font-size="27" fill="#ffffff" font-weight="700" text-anchor="start">0.754°C</text>
+<text x="560" y="466" font-size="15" fill="#a8bfd2" font-weight="400" text-anchor="start">CPU temperature MAE</text>
+<text x="806" y="437" font-size="27" fill="#ffbb71" font-weight="700" text-anchor="start">384 / 2,166</text>
+<text x="806" y="466" font-size="15" fill="#a8bfd2" font-weight="400" text-anchor="start">events missed</text>
+</g></svg>
