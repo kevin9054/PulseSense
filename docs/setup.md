@@ -6,7 +6,7 @@
 
 ## 1. 已有可用的 PC Monitor v1.2
 
-不必重新接線或燒錄。先關閉正在使用相同 COM 埠的舊版傳送器、Arduino 序列埠監控視窗及繪圖器。讓 LibreHardwareMonitor（LHM）保持執行。
+使用固定畫面時不必重新接線或燒錄。要以手勢切換四個頁面，請先依[觸控版指南](touch.md)加接五條線並上傳新版韌體。先關閉正在使用相同 COM 埠的舊版傳送器、Arduino 序列埠監控視窗及繪圖器。讓 LibreHardwareMonitor（LHM）保持執行。
 
 ```cmd
 python -m pip install -r requirements.txt
@@ -49,7 +49,7 @@ python -m pulsesense.live --check --policy fixed1 --log-dir "C:\PCMonitor\LibreH
 | SCK | GPIO12 |
 | LED | 另一個 3V3 |
 
-此版只寫入 LCD。SDO、觸控排針與 SD 卡皆留空。連接 CH343 的 USB 轉串口，使用單條 USB 線供電與傳輸。
+原版 PCMonitor 只寫入 LCD。SDO、觸控排針與 SD 卡皆留空。連接 CH343 的 USB 轉串口，使用單條 USB 線供電與傳輸。
 
 1. 在 Arduino IDE 依 [Espressif 安裝說明](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) 加入 esp32 開發板套件。安裝 Adafruit GFX、[Adafruit ILI9341](https://github.com/adafruit/Adafruit_ILI9341) 和 Adafruit BusIO。
 2. 選 ESP32S3 Dev Module。N16R8 原型使用 16 MB Flash、OPI PSRAM、USB CDC On Boot Disabled，透過 UART 上傳。
@@ -82,4 +82,4 @@ M,52,2,38,46,0,12,55,32
 
 順序為 CPU 溫度（°C）、CPU 使用率（%）、CPU 功耗（W）、GPU 溫度、GPU 使用率、GPU 功耗、RAM 使用率（%）、VRAM 使用率（%）。值取整，0 有效，−1 表示缺值。RAM 由 psutil 提供。缺少 LHM 資料時以 psutil 補 CPU 使用率，並嘗試用 NVIDIA-SMI 取得 4070 系列讀值。沒有 CPU 溫度與功耗時顯示雙短線。韌體中的兩個型號標籤為原型固定文字。
 
-只重繪變動欄位。超過 5 秒未收到有效幀會清除數字並顯示等待狀態。心跳用來辨識裝置，並不能證明 LCD 已完成繪製。
+原版只重繪變動欄位，觸控版另更新趨勢圖和切換後的畫面。超過 5 秒未收到有效幀會清除數字並顯示等待狀態。心跳用來辨識裝置，並不能證明 LCD 已完成繪製。

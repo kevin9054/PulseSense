@@ -39,9 +39,15 @@ python -m unittest discover -s tests -v
 
 Windows 也可雙擊 [Demo.cmd](Demo.cmd)。先看第 41 秒的尖峰，再切換「固定 1 秒」和「自適應」。每個情境展示一條紀錄，頁面統計對應該條紀錄。全部重播結果另存至 `local/reproduction/`。
 
+### 觸控分頁
+
+[觸控韌體](firmware/PulseSenseTouch/PulseSenseTouch.ino) 在原有 LCD 接線上新增五條觸控線，支援左右滑動、方向校正及 60 秒趨勢圖。原有的電腦端可沿用。請先看[接線與校正步驟](docs/touch.md)。
+
+![總覽、CPU、GPU 和記憶體頁面，示意資料](docs/touch.svg)
+
 ### 接上實體小螢幕
 
-1. 若 v1.2 已能讓螢幕顯示 `LIVE`，可直接沿用原韌體。新板請參考[腳位表與燒錄步驟](docs/setup.md)。
+1. 若 v1.2 已能讓螢幕顯示 `LIVE`，只使用固定畫面時可直接沿用原韌體。新板請參考[腳位表與燒錄步驟](docs/setup.md)。
 2. 在 Windows 安裝依賴 `python -m pip install -r requirements.txt`。在 LibreHardwareMonitor 勾選 **Options → Log Sensors**，將 **Logging Interval** 設為 1 秒。
 3. 先執行 [Check.cmd](Check.cmd) 確認數據，再執行 [Start.cmd](Start.cmd) 讓主機依讀值調整下次取樣時間。若系統未辨識 CH343，可手動指定已確認的埠，例如 `python -m pulsesense.live --port COM6`。
 4. 用 [Record.cmd](Record.cmd) 收集五分鐘的本機參考紀錄，完成後會產生七種策略的比較表及離線互動圖。輸出只放在被 Git 忽略的 `local/`。
