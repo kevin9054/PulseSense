@@ -6,7 +6,7 @@ An ESP32-S3-based real-time PC hardware monitoring system exploring adaptive sam
 
 這是一個從桌面硬體監控器延伸的取樣實驗。Windows 主機讀取 CPU、GPU 和記憶體資料，透過 USB 傳給 ESP32-S3。當讀值平穩，主機可以隔久一點再讀；一旦變化加快，就縮短間隔。研究比較這樣做省下多少次讀取，以及使用者會錯過哪些事件。
 
-[研究報告](docs/research.md) · [硬體與使用指南](docs/setup.md) · [開發問題紀錄](docs/issues.md) · [原始量測與結果索引](results/README.md)
+[研究報告](docs/research.md) · [硬體與使用指南](docs/setup.md) · [WAIT USB 待機動畫](docs/wait-usb.md) · [開發問題紀錄](docs/issues.md) · [原始量測與結果索引](results/README.md)
 
 ![模擬的第 41 秒出現 91°C 尖峰，兩次讀取之間螢幕仍顯示 46°C](docs/overview.svg)
 
@@ -44,6 +44,12 @@ Windows 也可雙擊 [Demo.cmd](Demo.cmd)。先看第 41 秒的尖峰，再切�
 [觸控韌體](firmware/PulseSenseTouch/PulseSenseTouch.ino) 在原有 LCD 接線上新增五條觸控線，支援左右滑動、方向校正及 60 秒趨勢圖。原有的電腦端可沿用。請先看[接線與校正步驟](docs/touch.md)。
 
 ![總覽、CPU、GPU 和記憶體頁面，示意資料](docs/touch.svg)
+
+### WAIT USB 待機動畫
+
+固定版和觸控版都能在等待電腦資料時循環播放自選 GIF。收到第一筆有效資料後，畫面會切回 `LIVE`。保持供電並停止傳送超過 5 秒，動畫就會從頭播放。
+
+下載[離線轉檔工具](tools/PulseSense_WAIT_USB.html)，用瀏覽器開啟，選擇韌體版本和 GIF，再解壓並上傳工具產生的 Arduino 專案。也可以先用內建的波形範例。原本的 `.ino` 預設維持靜態待機，電腦端程式和接線都可沿用。詳見[操作與測試步驟](docs/wait-usb.md)。
 
 ### 接上實體小螢幕
 

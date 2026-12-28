@@ -1,8 +1,11 @@
-// Native protocol harness for the unchanged Arduino sketch. No hardware IO.
+// Native protocol harness for both fixed-display builds. No hardware IO.
 #include <cassert>
 #include <cstdio>
 #include <iostream>
 #include <string>
+#include "wait_usb.h"
+
+WaitCapture waiting;
 
 unsigned long clockMs = 0;
 unsigned long millis() { return clockMs; }
@@ -33,11 +36,16 @@ struct Adafruit_ILI9341 {
     void setCursor(int, int) {}
     void setTextColor(int) {}
     void fillRect(int, int, int, int, int) {}
+    void drawRGBBitmap(int x,int y,uint16_t *p,int w,int h) { waiting.draw(x,y,p,w,h); }
     void drawFastHLine(int, int, int, int) {}
     template<typename T> void print(T) {}
 };
 
+#ifdef TEST_WAIT_GIF
+#include "PCMonitorGIF/PCMonitorGIF.ino"
+#else
 #include "../firmware/PCMonitor/PCMonitor.ino"
+#endif
 
 void feed(std::string s) {
     Serial.input = s;
@@ -48,6 +56,10 @@ void feed(std::string s) {
 int main() {
     setup();
     assert(!live);
+#ifdef TEST_WAIT_GIF
+    waiting.top = 131;
+    waiting.exercise(clockMs,live,loop,feed);
+#endif
     clockMs = 1000;
     loop();
     assert(Serial.beaconText == "PCMON1");

@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PulseSense ／ WAIT USB 待機動畫</title>
+<style>
+*{box-sizing:border-box}html{font-family:"Segoe UI","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#152f33;background:#f3f6f3}body{margin:0;min-height:100vh}main{width:min(100% - 48px,1024px);margin:0 auto;padding:30px 0 38px}header,.flex,.brand,.side,button,.drop{display:flex;align-items:center}header,.flex{justify-content:space-between;gap:12px}.brand{gap:10px;font-size:20px;letter-spacing:-.55px;font-weight:730}.brand svg{background:#0a5249;padding:4px;border-radius:9px}.side,.mono,.eyebrow{font:600 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.05em}.side{gap:8px;color:#35685d}.led{width:7px;height:7px;border-radius:50%;background:#16926b}h1{font-size:clamp(26px,3.6vw,38px);line-height:1.35;letter-spacing:-.025em;margin:30px 0 8px}p{line-height:1.65;margin:0;color:#516568;font-size:15px}.grid{margin:24px 0 16px;display:grid;grid-template-columns:1.1fr 1fr;border:1px solid #dbe2dd;border-radius:21px;overflow:hidden;background:white;box-shadow:0 10px 28px #25483908}.options,.panel{padding:27px 32px 25px;min-width:0}.panel{background:#142a2e;color:#effaf6;display:flex;flex-direction:column;justify-content:space-between;gap:16px}.eyebrow{color:#b2d6cd;letter-spacing:.1em}.section{font-size:16px;line-height:24px;font-weight:700;margin:0 0 12px}.n{font:600 13px Consolas,monospace;color:#157560;margin-right:9px}
+button,select,input{font:inherit;cursor:pointer}button{border:0;padding:0;background:none;color:inherit;justify-content:center}button:disabled{opacity:.58;cursor:default}.modes,.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modes{margin-bottom:22px}.modes label{cursor:pointer;position:relative}.modes input,.drop input{position:absolute;opacity:0;width:1px;height:1px}.modes label span{display:block;border:1px solid #cfdcd7;border-radius:11px;padding:12px 13px;font-weight:680;font-size:15px}.modes input:checked+span{background:#eaf7f1;box-shadow:0 0 0 1px #08785f inset;border-color:#08785f;color:#075e4d}.modes span:before{content:'';display:inline-block;width:10px;height:10px;border:1px solid #99aba9;border-radius:50%;margin-right:8px}.modes input:checked+span:before{border-color:#08785f;background:#08785f;box-shadow:0 0 0 2px #eaf7f1 inset}.modes small{display:block;font-size:12px;color:#516965;font-weight:500;margin-top:4px;line-height:1.55}button:focus-visible,select:focus-visible,.drop:focus-within,.modes input:focus-visible+span{outline:3px solid #dca359;outline-offset:3px}
+.link{align-self:flex-start;font-size:13px;padding:3px 0;color:#086d5c;font-weight:600;text-decoration:underline;text-underline-offset:4px}.drop{position:relative;flex-direction:column;justify-content:center;gap:7px;border:1.5px dashed #8eaea5;border-radius:12px;background:#f7faf8;padding:18px 8px;cursor:pointer;text-align:center}.drop:hover,.drop.over{border-color:#057361;background:#ecfaf4}.drop b{color:#0a6557;display:flex;align-items:center;gap:9px;font-size:16px}.drop small{font-size:13px;color:#536c66;overflow-wrap:anywhere;max-width:100%}.two{margin:19px 0 17px}.two label{font-size:13px;font-weight:620}.two select{width:100%;margin-top:7px;font-size:14px;color:#253d3e;border:1px solid #cfdcd7;background:white;padding:9px;border-radius:8px;height:41px}.save{background:#0b6857;gap:10px;color:white;font-size:16px;font-weight:680;padding:13px 7px;width:100%;border-radius:10px}.save:enabled:hover{background:#064f43}.note{min-height:40px;font-size:13px;margin-top:10px;line-height:1.6}.error{color:#ae3c19}
+#toggle{border:1px solid #61807d;color:#e1f5ef;padding:5px 13px;border-radius:7px;font-size:13px}#toggle:enabled:hover{background:#375452}.frame{background:#071015;border:1px solid #436066;border-radius:14px;padding:12px;box-shadow:0 12px 22px #040c0e3d;max-width:380px;width:100%;align-self:center}canvas{width:100%;height:auto;aspect-ratio:4/3;display:block;image-rendering:pixelated;background:black}.stats{display:grid;grid-template-columns:1.12fr .85fr 1fr;gap:8px}.stats span{display:block;font-size:12px;color:#b6d0ca}.stats b{display:block;font:600 16px/1.6 Consolas,monospace;letter-spacing:-.02em;color:#ebfaf6;margin-top:3px}.panel p{color:#b7cecb;font-size:13px;border-top:1px solid #385356;padding-top:12px}
+details{background:#fff;border:1px solid #dbe2dd;border-radius:13px}summary{font-size:15px;padding:16px 22px;cursor:pointer;font-weight:650}details ol{margin:0 24px 20px 45px;padding:0;font-size:14px;color:#324947;line-height:1.8}li+li{margin-top:5px}code{font: .96em Consolas,monospace;color:#0a594f;background:#eff6f2;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}footer{display:flex;align-items:center;gap:7px;font-size:13px;color:#576e69;margin:18px 2px;line-height:1.6}footer svg{flex-shrink:0}noscript{display:block;color:#963a1f;padding:18px}
+@media(max-width:850px){main{width:min(100% - 32px,640px);padding-top:18px}.grid{grid-template-columns:1fr}.options,.panel{padding:22px}.panel{gap:20px}.side{font-size:11px}.modes label span{padding:10px}.stats b{font-size:15px}}
+@media(max-width:420px){.side{font-size:10px}.brand{font-size:17px}.modes small{font-size:11px}.panel,.options{padding:17px}.two select{padding:6px}.stats b{font-size:14px}.eyebrow{font-size:11px}}
+</style></head>
+<body>
+<main>
+<header>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 16H8L11 8L15 24L19 5L22 16H28" fill="none" stroke="#9cf6d3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg> PulseSense</div>
+<div class="side"><i class="led"></i> ESP32-S3 · ILI9341</div>
+</header>
+<h1>WAIT USB 待機動畫</h1>
+<p>選擇韌體和 GIF，預覽後下載完整的 Arduino 專案。收到電腦的第一筆有效資料，螢幕就會切回 LIVE。</p>
+<noscript>請把這個 HTML 檔案下載到電腦，再用啟用 JavaScript 的 Chrome 或 Edge 開啟。</noscript>
+<div class="grid">
+<section class="options" aria-label="選擇動畫與輸出設定">
+<h2 class="section"><span class="n">01</span>現在用哪一版韌體？</h2>
+<div class="modes">
+<label><input id="fixed" name="version" type="radio" checked><span>固定版<small>PC MONITOR<br>只有一個監控畫面</small></span></label>
+<label><input id="touch" name="version" type="radio"><span>觸控版<small>PulseSense Touch<br>可以左右滑動切頁</small></span></label>
+</div>
+<div class="flex"><h2 class="section"><span class="n">02</span>選擇動畫</h2><button class="link" id="sample">使用內建範例</button></div>
+<label id="drop" class="drop"><input id="file" type="file" accept="image/gif,.gif">
+<b><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 15V20H21V15M12 3V15M6.5 8.5L12 3L17.5 8.5"/></svg>選擇 GIF 或拖曳到這裡</b>
+<small id="filename">建議使用 1～4 秒的短動畫</small></label>
+<div class="two">
+<label>最大寬度<select id="box"><option value="96">96 px</option><option value="160">160 px</option><option value="240" selected>240 px</option><option value="300">300 px</option></select></label>
+<label>幀率上限<select id="fps"><option value="10" selected>10 FPS</option><option value="8">8 FPS</option><option value="6">6 FPS</option><option value="4">4 FPS</option></select></label>
+</div>
+<button class="save" id="save" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16V21H21V16M12 3V15M6 9L12 15L18 9"/></svg>下載 Arduino 專案（ZIP）</button>
+<p id="note" class="note" role="status" aria-live="polite">若無法預覽，請先下載此 HTML，再用瀏覽器開啟。</p>
+</section>
+<section class="panel" aria-label="螢幕預覽">
+<div class="flex"><div class="eyebrow">螢幕預覽　/　320 × 240</div><button id="toggle" disabled>暫停</button></div>
+<div class="frame"><canvas width="320" height="240" id="lcd" aria-label="螢幕待機時的動畫示意"></canvas></div>
+<div class="stats">
+<div><span>動畫尺寸</span><b id="pixels">—</b></div>
+<div><span>每輪時間</span><b id="length">—</b></div>
+<div><span>動畫資料量</span><b id="size">—</b></div>
+</div>
+<p>動畫會等比例置中，最高 168 px。預覽使用轉換後的 RGB565 色彩，字型與流暢度依實機為準。</p>
+</section>
+</div>
+<details id="how"><summary>下載後，如何上傳到 ESP32-S3？</summary>
+<ol>
+<li>把 ZIP 解壓縮到新資料夾，保留 <code>src</code> 目錄下的 <code>WaitPlayer.h</code> 與 <code>WaitFrames.h</code>。用 Arduino IDE 開啟 <code id="sketch">PCMonitorGIF.ino</code>。請保留舊程式，以便還原。</li>
+<li>關閉 <code>Start.cmd</code>、序列埠監控視窗與繪圖器。使用原本上傳成功的開發板和 CH343 連接埠。此專案的 N16R8 原型使用 ESP32S3 Dev Module、16 MB Flash、OPI PSRAM，USB CDC On Boot 設為 Disabled。</li>
+<li>沿用 Adafruit ILI9341、Adafruit GFX、Adafruit BusIO。觸控版需要原有的觸控接線及 Paul Stoffregen 的 XPT2046_Touchscreen。無需安裝 GIF 函式庫。</li>
+<li>按「驗證」後再按「上傳」。若顯示程式過大，改選較小寬度、較低幀率或更短的 GIF，重新下載並解壓整包。預覽的資料量僅計入動畫，韌體總大小以 Arduino IDE 為準。</li>
+<li>保持 USB 供電，確認動畫循環播放。執行 <code>Start.cmd</code> 應切回 LIVE。停止傳送並等超過 5 秒，應重新顯示動畫。首次觸控校正仍依畫面底部提示進行。</li>
+<li>換 GIF 時重新產生專案並上傳。自訂過韌體時，可以只替換已啟用動畫專案中的 <code>src/WaitFrames.h</code>。</li>
+</ol>
+</details>
+<footer><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>轉檔在電腦上完成，GIF 不會上傳。建議選 1～4 秒的短動畫，檔案上限 25 MB。</footer>
+</main>
+<script>(()=>{
+'use strict';
+// BEGIN bundled firmware (python tools/sync_wait_usb.py)
+let sources = {
+  fixed: [
+    "#include <SPI.h>\n",
+    "#include <Adafruit_GFX.h>\n",
+    "#include <Adafruit_ILI9341.h>\n",
+    "\n",
+    "// Enabled by the offline GIF exporter. The original sketch remains standalone.\n",
+    "#ifdef PULSESENSE_WAIT_GIF\n",
+    "#include \"src/WaitPlayer.h\"\n",
+    "WaitPlayer waitPlayer;\n",
+    "#endif\n",
+    "\n",
+    "Adafruit_ILI9341 lcd(10,9,4);\n",
+    "int oldValue[8];\n",
+    "unsigned long lastFrame=0, beacon=0;\n",
+    "bool live=false;\n",
+    "char buf[96];\n",
+    "int pos=0;\n",
+    "\n",
+    "void statusBar(bool online) {\n",
+    "  lcd.fillRect(211,6,109,20,0);\n",
+    "  lcd.setTextSize(2);\n",
+    "  lcd.setCursor(218,8);\n",
+    "  lcd.setTextColor(online?0x57EE:0xFD87);\n",
+    "  if(online) lcd.print(\"LIVE\"); else lcd.print(\"WAIT USB\");\n",
+    "}\n",
+    "void metric(int i,int value) {\n",
+    "  if(oldValue[i]==value) return;\n",
+    "  oldValue[i]=value;\n",
+    "  int x[]={10,114,218,10,114,218,10,170};\n",
+    "  int y=i<3?56:i<6?132:207;\n",
+    "  int c=i<3?0x46DF:i<6?0x7F32:0xFCB0;\n",
+    "  lcd.fillRect(x[i],y,100,27,0);\n",
+    "  lcd.setCursor(x[i],y);\n",
+    "  lcd.setTextColor(c);\n",
+    "  lcd.setTextSize(3);\n",
+    "  if(value<0) lcd.print(\"--\"); else lcd.print(value);\n",
+    "  lcd.setTextSize(2);\n",
+    "  lcd.print(i>=6 || i%3==1?'%':i%3==0?'C':'W');\n",
+    "}\n",
+    "void drawTitle() {\n",
+    "  lcd.fillScreen(0);\n",
+    "  lcd.setTextSize(2);\n",
+    "  lcd.setTextColor(0xFFFF);\n",
+    "  lcd.setCursor(10,8); lcd.print(\"PC MONITOR\");\n",
+    "}\n",
+    "void drawMonitor() {\n",
+    "  drawTitle();\n",
+    "  lcd.setCursor(10,34); lcd.print(\"RYZEN 7 9800X3D\");\n",
+    "  lcd.setCursor(10,110); lcd.print(\"RTX 4070 SUPER\");\n",
+    "  lcd.setCursor(10,184); lcd.print(\"RAM\");\n",
+    "  lcd.setCursor(170,184); lcd.print(\"VRAM\");\n",
+    "  for(int y=93;y<=169;y+=76) lcd.drawFastHLine(10,y,300,0x328A);\n",
+    "  // Invalidate the cache so even missing values (-1) are redrawn after a GIF.\n",
+    "  for(int i=0;i<8;i++) oldValue[i]=-2;\n",
+    "}\n",
+    "void clearValues() {\n",
+    "#ifdef PULSESENSE_WAIT_GIF\n",
+    "  waitPlayer.reset();\n",
+    "  drawTitle();\n",
+    "  for(int i=0;i<8;i++) oldValue[i]=-1;\n",
+    "#else\n",
+    "  for(int i=0;i<8;i++) metric(i,-1);\n",
+    "#endif\n",
+    "  statusBar(false);\n",
+    "}\n",
+    "void setup(){\n",
+    "  Serial.begin(115200);\n",
+    "  SPI.begin(12,-1,11,10);\n",
+    "  lcd.begin(10000000);\n",
+    "  lcd.setRotation(1);\n",
+    "#ifndef PULSESENSE_WAIT_GIF\n",
+    "  drawMonitor();\n",
+    "#endif\n",
+    "  clearValues();\n",
+    "}\n",
+    "void frame(){\n",
+    "  int a[8]; char extra;\n",
+    "  if(sscanf(buf,\"M,%d,%d,%d,%d,%d,%d,%d,%d%c\",&a[0],&a[1],&a[2],&a[3],&a[4],&a[5],&a[6],&a[7],&extra)!=8) return;\n",
+    "  for(int i=0;i<8;i++) if(a[i]<-1 || a[i]>999) return;\n",
+    "  if(!live) {\n",
+    "#ifdef PULSESENSE_WAIT_GIF\n",
+    "    drawMonitor();\n",
+    "#endif\n",
+    "    statusBar(true);\n",
+    "  }\n",
+    "  live=true;\n",
+    "  lastFrame=millis();\n",
+    "  for(int i=0;i<8;i++) metric(i,a[i]);\n",
+    "}\n",
+    "void loop(){\n",
+    "  while(Serial.available()){\n",
+    "    char ch=Serial.read();\n",
+    "    if(ch=='\\n'){\n",
+    "      if(pos<95){buf[pos]=0;frame();}\n",
+    "      pos=0;\n",
+    "    } else if(ch!='\\r' && pos<95) buf[pos++]=ch;\n",
+    "  }\n",
+    "  if(live && millis()-lastFrame>5000){live=false;clearValues();}\n",
+    "  if(millis()-beacon>=1000){Serial.println(\"PCMON1\");beacon=millis();}\n",
+    "#ifdef PULSESENSE_WAIT_GIF\n",
+    "  if(!live) waitPlayer.tick(lcd,millis(),208);\n",
+    "#endif\n",
+    "}\n",
+  ].join(''),
+  touch: [
+    "// PulseSense | ESP32-S3 + ILI9341 + XPT2046. Same PCMON1 protocol as PCMonitor.\n",
+    "#include <SPI.h>\n",
+    "#include <Preferences.h>\n",
+    "#include <Adafruit_GFX.h>\n",
+    "#include <Adafruit_ILI9341.h>\n",
+    "#include <XPT2046_Touchscreen.h>\n",
+    "#include <stdlib.h>\n",
+    "#include <stdint.h>\n",
+    "\n",
+    "// The middle 174 rows are free while waiting. Keep calibration and navigation visible.\n",
+    "#ifdef PULSESENSE_WAIT_GIF\n",
+    "#include \"src/WaitPlayer.h\"\n",
+    "WaitPlayer waitPlayer;\n",
+    "#endif\n",
+    "\n",
+    "Adafruit_ILI9341 lcd(10,9,4);\n",
+    "SPIClass touchBus(HSPI);\n",
+    "XPT2046_Touchscreen touch(15);\n",
+    "Preferences prefs;\n",
+    "GFXcanvas16 band(320,58);  // 37,120 bytes. Blit complete rows, no full-screen allocation.\n",
+    "\n",
+    "enum Palette { BG=0x0863, CARD=0x10E5, INK=0xEF9E, DIM=0x9DB8, TRACK=0x21EB,\n",
+    "               SKY=0x467F, MINT=0x46F4, GOLD=0xFE09, LILAC=0xB4FF };\n",
+    "int accents[] = {MINT,SKY,MINT,LILAC};\n",
+    "int page=0, values[8], peaks[8];\n",
+    "bool live=false, prefsOK=false;\n",
+    "uint32_t lastFrame=0, beacon=0, lastPoll=0;\n",
+    "char lineBuffer[96];\n",
+    "int lengthUsed=0;\n",
+    "\n",
+    "// 1..4 encode increasing X, decreasing X, increasing Y, decreasing Y.\n",
+    "int axis=0, stage=0, leftX=0, leftY=0;\n",
+    "bool tracking=false, holdHandled=false;\n",
+    "int startX=0, startY=0, endX=0, endY=0, samples=0, travel=0;\n",
+    "uint32_t started=0, lastSeen=0;\n",
+    "\n",
+    "struct PointInTime {\n",
+    "  uint32_t when;\n",
+    "  int16_t cpu, gpu, ram, vram;\n",
+    "};\n",
+    "PointInTime history[128];\n",
+    "int head=0, used=0;\n",
+    "\n",
+    "void label(int x,int y,int size,int color) {\n",
+    "  band.setCursor(x,y);\n",
+    "  band.setTextColor(color);\n",
+    "  band.setTextSize(size);\n",
+    "}\n",
+    "void beginBand(int color) { band.fillScreen(color); }\n",
+    "void flushBand(int y,int height) {\n",
+    "  lcd.drawRGBBitmap(0,y,band.getBuffer(),320,height);\n",
+    "}\n",
+    "void valueAt(int x,int y,int size,int color,int n,char unit) {\n",
+    "  label(x,y,size,color);\n",
+    "  if(n<0) band.print(\"--\"); else band.print(n);\n",
+    "  band.print(unit);\n",
+    "}\n",
+    "void gauge(int x,int y,int w,int pct,int color) {\n",
+    "  band.fillRect(x,y,w,6,TRACK);\n",
+    "  if(pct>0) band.fillRect(x,y,w*pct/100,6,color);\n",
+    "}\n",
+    "void drawHeader() {\n",
+    "  beginBand(BG);\n",
+    "  band.fillRect(9,7,4,18,accents[page]);\n",
+    "  label(21,9,2,INK);\n",
+    "  if(page==0) band.print(\"PULSESENSE\");\n",
+    "  if(page==1) band.print(\"CPU / 9800X3D\");\n",
+    "  if(page==2) band.print(\"GPU / 4070S\");\n",
+    "  if(page==3) band.print(\"MEMORY\");\n",
+    "  label(231,12,1,live?MINT:GOLD);\n",
+    "  if(live) band.print(\"LIVE\"); else band.print(\"WAIT USB\");\n",
+    "  label(290,12,1,DIM); band.print(page+1); band.print(\"/4\");\n",
+    "  flushBand(0,32);\n",
+    "}\n",
+    "void drawFooter() {\n",
+    "  beginBand(BG);\n",
+    "  if(stage) {\n",
+    "    int x=stage==1?22:297;\n",
+    "    band.drawCircle(x,16,10,GOLD);\n",
+    "    band.drawFastHLine(x-6,16,13,GOLD);\n",
+    "    band.drawFastVLine(x,10,13,GOLD);\n",
+    "    label(65,10,2,GOLD);\n",
+    "    if(stage==1) band.print(\"1/2 TAP LEFT\"); else band.print(\"2/2 TAP RIGHT\");\n",
+    "  } else {\n",
+    "    label(10,10,2,DIM); band.print(\"<\");\n",
+    "    label(300,10,2,DIM); band.print(\">\");\n",
+    "    for(int i=0;i<4;++i) band.fillRoundRect(108+27*i,13,21,7,3,i==page?accents[i]:TRACK);\n",
+    "  }\n",
+    "  flushBand(206,34);\n",
+    "}\n",
+    "void overview(int row) {\n",
+    "  beginBand(row==1?BG:CARD);\n",
+    "  if(row<2) {\n",
+    "    int i=row*3, color=accents[row+1];\n",
+    "    label(12,12,2,color); band.print(row==0?\"CPU\":\"GPU\");\n",
+    "    valueAt(68,12,2,INK,values[i],'C');\n",
+    "    valueAt(155,12,2,INK,values[i+1],'%');\n",
+    "    valueAt(246,12,2,INK,values[i+2],'W');\n",
+    "    gauge(12,40,296,values[i+1],color);\n",
+    "  } else {\n",
+    "    label(12,12,2,LILAC); band.print(\"RAM\");\n",
+    "    valueAt(88,12,2,INK,values[6],'%');\n",
+    "    label(168,12,2,GOLD); band.print(\"VRAM\");\n",
+    "    valueAt(252,12,2,INK,values[7],'%');\n",
+    "    gauge(12,40,140,values[6],LILAC);\n",
+    "    gauge(168,40,140,values[7],GOLD);\n",
+    "  }\n",
+    "  flushBand(32+58*row,58);\n",
+    "}\n",
+    "void details(int row) {\n",
+    "  beginBand(row?BG:CARD);\n",
+    "  int i=(page-1)*3;\n",
+    "  int color=accents[page];\n",
+    "  if(page==3) {\n",
+    "    color=row?GOLD:LILAC;\n",
+    "    label(12,11,2,color); band.print(row?\"VRAM\":\"RAM\");\n",
+    "    valueAt(87,6,3,INK,values[6+row],'%');\n",
+    "    label(201,14,1,DIM); band.print(\"PEAK\");\n",
+    "    valueAt(244,10,2,INK,peaks[6+row],'%');\n",
+    "    gauge(12,43,296,values[6+row],color);\n",
+    "  } else if(!row) {\n",
+    "    valueAt(12,10,5,color,values[i],'C');\n",
+    "    label(194,9,1,DIM); band.print(\"PEAK TEMP\");\n",
+    "    valueAt(194,25,3,INK,peaks[i],'C');\n",
+    "  } else {\n",
+    "    label(12,12,1,DIM); band.print(\"LOAD\");\n",
+    "    valueAt(58,7,2,INK,values[i+1],'%');\n",
+    "    label(170,12,1,DIM); band.print(\"POWER\");\n",
+    "    valueAt(240,7,2,INK,values[i+2],'W');\n",
+    "    gauge(12,38,296,values[i+1],color);\n",
+    "  }\n",
+    "  flushBand(32+58*row,58);\n",
+    "}\n",
+    "void graphLine(int field,int color) {\n",
+    "  int px=-1, py=0;\n",
+    "  for(int k=used;k>0;k--) {\n",
+    "    PointInTime &p=history[(head+128-k)%128];\n",
+    "    uint32_t age=lastFrame-p.when;\n",
+    "    if(age>60000) continue;\n",
+    "    int v=field==0?p.cpu:field==3?p.gpu:field==6?p.ram:p.vram;\n",
+    "    if(v<0) {px=-1; continue;}\n",
+    "    int x=307-int(age*294UL/60000UL);\n",
+    "    int y=52-(v>100?100:v)*33/100;\n",
+    "    if(px>=0) {\n",
+    "      band.drawFastHLine(px,py,x-px+1,color);\n",
+    "      if(y!=py) band.drawLine(x,py,x,y,color);\n",
+    "    } else band.drawPixel(x,y,color);\n",
+    "    px=x; py=y;\n",
+    "  }\n",
+    "}\n",
+    "void drawGraph() {\n",
+    "  beginBand(CARD);\n",
+    "  label(12,5,1,DIM);\n",
+    "  if(page==3) band.print(\"60s   RAM / VRAM   0-100%\");\n",
+    "  else band.print(\"60s   TEMPERATURE   0-100C\");\n",
+    "  for(int y=19;y<=52;y+=11) band.drawFastHLine(12,y,296,TRACK);\n",
+    "  if(page==3) { graphLine(6,LILAC); graphLine(7,GOLD); }\n",
+    "  else graphLine(page==1?0:3,accents[page]);\n",
+    "  flushBand(148,58);\n",
+    "}\n",
+    "void showPage() {\n",
+    "  drawHeader();\n",
+    "#ifdef PULSESENSE_WAIT_GIF\n",
+    "  if(!live) { drawFooter(); return; }\n",
+    "#endif\n",
+    "  if(!page) { for(int i=0;i<3;i++) overview(i); }\n",
+    "  else { details(0); details(1); drawGraph(); }\n",
+    "  drawFooter();\n",
+    "}\n",
+    "void clearSession() {\n",
+    "  live=false;\n",
+    "#ifdef PULSESENSE_WAIT_GIF\n",
+    "  waitPlayer.reset();\n",
+    "  lcd.fillRect(0,32,320,174,BG);\n",
+    "#endif\n",
+    "  head=used=0;\n",
+    "  for(int i=0;i<8;i++) values[i]=peaks[i]=-1;\n",
+    "}\n",
+    "void frame(uint32_t now) {\n",
+    "  if(lineBuffer[0]!='M' || lineBuffer[1]!=',') return;\n",
+    "  int a[8];\n",
+    "  char *s=lineBuffer+2;\n",
+    "  for(int i=0;i<8;i++) {\n",
+    "    char *e;\n",
+    "    long v=strtol(s,&e,10);\n",
+    "    int limit=(i==1 || i==4 || i>=6)?100:999;\n",
+    "    if(e==s || v< -1 || v>limit || *e!=(i==7?'\\0':',')) return;\n",
+    "    a[i]=int(v);\n",
+    "    s=e+1;\n",
+    "  }\n",
+    "  bool changed[8];\n",
+    "  for(int i=0;i<8;i++) {\n",
+    "    changed[i]=values[i]!=a[i];\n",
+    "    values[i]=a[i];\n",
+    "    if(a[i]>peaks[i]) peaks[i]=a[i];\n",
+    "  }\n",
+    "  history[head]={now,int16_t(a[0]),int16_t(a[3]),int16_t(a[6]),int16_t(a[7])};\n",
+    "  head=(head+1)%128;\n",
+    "  if(used<128) used++;\n",
+    "  lastFrame=now;\n",
+    "  if(!live) {\n",
+    "    live=true;\n",
+    "#ifdef PULSESENSE_WAIT_GIF\n",
+    "    showPage();  // Replace the entire animation even if some fields are missing.\n",
+    "    return;\n",
+    "#else\n",
+    "    drawHeader();\n",
+    "#endif\n",
+    "  }\n",
+    "  if(page==0) {\n",
+    "    if(changed[0]||changed[1]||changed[2]) overview(0);\n",
+    "    if(changed[3]||changed[4]||changed[5]) overview(1);\n",
+    "    if(changed[6]||changed[7]) overview(2);\n",
+    "  } else {\n",
+    "    if(page==3) {\n",
+    "      if(changed[6]) details(0);\n",
+    "      if(changed[7]) details(1);\n",
+    "    } else {\n",
+    "      int i=(page-1)*3;\n",
+    "      if(changed[i]) details(0);\n",
+    "      if(changed[i+1]||changed[i+2]) details(1);\n",
+    "    }\n",
+    "    drawGraph();\n",
+    "  }\n",
+    "}\n",
+    "\n",
+    "void finishGesture() {\n",
+    "  tracking=false;\n",
+    "  if(holdHandled || samples<2) return;\n",
+    "  if(stage) {\n",
+    "    if(travel>480) return;  // calibration requires two separate stationary taps\n",
+    "    if(stage==1) {\n",
+    "      leftX=endX; leftY=endY;\n",
+    "      stage=2;\n",
+    "    } else {\n",
+    "      int dx=endX-leftX, dy=endY-leftY;\n",
+    "      if(abs(dx)>1600 && abs(dx)>2*abs(dy)) axis=dx>0?1:2;\n",
+    "      else if(abs(dy)>1600 && abs(dy)>2*abs(dx)) axis=dy>0?3:4;\n",
+    "      else { stage=1; drawFooter(); return; }\n",
+    "      if(prefsOK && prefs.getUChar(\"axis\",0)!=axis) prefs.putUChar(\"axis\",axis);\n",
+    "      stage=0;\n",
+    "    }\n",
+    "    drawFooter();\n",
+    "    return;\n",
+    "  }\n",
+    "  int dx=endX-startX, dy=endY-startY;\n",
+    "  int along=axis<=2?dx:dy, across=axis<=2?dy:dx;\n",
+    "  if(axis==2 || axis==4) along=-along;\n",
+    "  if(abs(along)<630 || abs(along)*2<abs(across)*3) return;\n",
+    "  page=(page+(along<0?1:3))%4;\n",
+    "  showPage();\n",
+    "}\n",
+    "void gesture(bool down,int x,int y,uint32_t now) {\n",
+    "  if(!down) {\n",
+    "    if(tracking && now-lastSeen>=40) finishGesture();\n",
+    "    return;\n",
+    "  }\n",
+    "  if(!tracking) {\n",
+    "    tracking=true; holdHandled=false;\n",
+    "    startX=x; startY=y;\n",
+    "    samples=travel=0;\n",
+    "    started=now;\n",
+    "  }\n",
+    "  lastSeen=now;\n",
+    "  samples++;\n",
+    "  endX=x; endY=y;\n",
+    "  int d=abs(x-startX)+abs(y-startY);\n",
+    "  if(d>travel) travel=d;\n",
+    "  if(!holdHandled && travel<350 && now-started>=1800) {\n",
+    "    stage=1;\n",
+    "    holdHandled=true;\n",
+    "    drawFooter();\n",
+    "  }\n",
+    "}\n",
+    "void pollTouch(uint32_t now) {\n",
+    "  if(now-lastPoll<10) return;\n",
+    "  lastPoll=now;\n",
+    "  if(digitalRead(18)==LOW && touch.touched()) {\n",
+    "    TS_Point p=touch.getPoint();\n",
+    "    if(p.z>0 && p.x>0 && p.y>0 && p.x<4095 && p.y<4095) {\n",
+    "      gesture(true,p.x,p.y,now);\n",
+    "      return;\n",
+    "    }\n",
+    "  }\n",
+    "  gesture(false,0,0,now);\n",
+    "}\n",
+    "void setup() {\n",
+    "  Serial.begin(115200);\n",
+    "  SPI.begin(12,-1,11,10);\n",
+    "  lcd.begin(10000000);\n",
+    "  lcd.setRotation(1);\n",
+    "  if(!band.getBuffer()) {\n",
+    "    lcd.fillScreen(BG);\n",
+    "    lcd.setTextColor(GOLD);\n",
+    "    lcd.setCursor(10,20);\n",
+    "    lcd.print(\"Canvas allocation failed\");\n",
+    "    return;\n",
+    "  }\n",
+    "  band.setTextWrap(false);\n",
+    "  pinMode(18,INPUT_PULLUP);\n",
+    "  touchBus.begin(14,17,16,15);  // CLK, T_DO, T_DIN, T_CS\n",
+    "  touch.begin(touchBus);\n",
+    "  touch.setRotation(1);\n",
+    "  prefsOK=prefs.begin(\"ps-touch\",false);\n",
+    "  if(prefsOK) axis=prefs.getUChar(\"axis\",0);\n",
+    "  stage=axis>=1 && axis<=4?0:1;\n",
+    "  clearSession();\n",
+    "  showPage();\n",
+    "}\n",
+    "void loop() {\n",
+    "  if(!band.getBuffer()) return;\n",
+    "  uint32_t now=millis();\n",
+    "  if(live && now-lastFrame>5000) {clearSession(); showPage();}\n",
+    "  while(Serial.available()) {\n",
+    "    char ch=Serial.read();\n",
+    "    if(ch=='\\n') {\n",
+    "      if(lengthUsed>0 && lengthUsed<95) {\n",
+    "        lineBuffer[lengthUsed]=0;\n",
+    "        frame(millis());\n",
+    "      }\n",
+    "      lengthUsed=0;\n",
+    "    } else if(ch==0) lengthUsed=95;\n",
+    "    else if(ch!='\\r' && lengthUsed<95) lineBuffer[lengthUsed++]=ch;\n",
+    "  }\n",
+    "  now=millis();\n",
+    "  if(now-beacon>=1000) {Serial.println(\"PCMON1\"); beacon=now;}\n",
+    "  pollTouch(now);\n",
+    "#ifdef PULSESENSE_WAIT_GIF\n",
+    "  if(!live) waitPlayer.tick(lcd,millis(),174);\n",
+    "#endif\n",
+    "}\n",
+  ].join(''),
+  player: [
+    "#pragma once\n",
+    "#include <stdint.h>\n",
+    "#include <Adafruit_ILI9341.h>\n",
+    "#include \"WaitFrames.h\"\n",
+    "\n",
+    "// The offline tool bundles both headers in the generated sketch's src/ directory.\n",
+    "static_assert(WA_W > 0 && WA_W <= 320 && WA_H > 0 && WA_H <= 174, \"Invalid image size\");\n",
+    "static_assert(WA_NBYTES + 1 == sizeof(waBytes), \"Incomplete frame data\");\n",
+    "\n",
+    "class WaitPlayer {\n",
+    "  uint16_t pixels[8 * WA_W];\n",
+    "  uint32_t pos = 0, started = 0, duration = 0;\n",
+    "  int row = 0;\n",
+    "  bool failed = false;\n",
+    "\n",
+    "  uint8_t nextByte() {\n",
+    "    return uint8_t(waBytes[pos++]);\n",
+    "  }\n",
+    "\n",
+    "  uint16_t color() {\n",
+    "    uint16_t lo = nextByte();\n",
+    "    return lo | (uint16_t(nextByte()) << 8);\n",
+    "  }\n",
+    "\n",
+    "  // Each packet stores 1..128 pixels. Bit 7 repeats one RGB565 value.\n",
+    "  bool decodeRow(uint16_t *dst) {\n",
+    "    int x = 0;\n",
+    "    while (x < WA_W) {\n",
+    "      if (pos >= WA_NBYTES) return false;\n",
+    "      uint8_t tag = nextByte();\n",
+    "      int count = (tag & 127) + 1;\n",
+    "      bool run = tag & 128;\n",
+    "      if (count > WA_W - x || pos + (run ? 2 : 2 * count) > WA_NBYTES) return false;\n",
+    "      if (run) {\n",
+    "        uint16_t value = color();\n",
+    "        while (count--) dst[x++] = value;\n",
+    "      } else {\n",
+    "        while (count--) dst[x++] = color();\n",
+    "      }\n",
+    "    }\n",
+    "    return true;\n",
+    "  }\n",
+    "\n",
+    "public:\n",
+    "  void reset() {\n",
+    "    pos = started = duration = 0;\n",
+    "    row = 0;\n",
+    "    failed = false;\n",
+    "  }\n",
+    "\n",
+    "  // Yield to serial input and touch after at most eight rows, even on the first frame.\n",
+    "  void tick(Adafruit_ILI9341 &lcd, uint32_t now, int areaHeight) {\n",
+    "    if (failed) return;\n",
+    "    if (row == 0) {\n",
+    "      if (uint32_t(now - started) < duration) return;\n",
+    "      if (pos == WA_NBYTES) pos = 0;\n",
+    "      if (pos + 4 > WA_NBYTES) { failed = true; return; }\n",
+    "      started = now;\n",
+    "      duration = 0;\n",
+    "      for (int k = 0; k < 4; k++) duration |= uint32_t(nextByte()) << (8 * k);\n",
+    "    }\n",
+    "    int rows = WA_H - row;\n",
+    "    if (rows > 8) rows = 8;\n",
+    "    for (int i = 0; i < rows; i++) {\n",
+    "      if (!decodeRow(pixels + i * WA_W)) { failed = true; return; }\n",
+    "    }\n",
+    "    lcd.drawRGBBitmap((320 - WA_W) / 2, 32 + (areaHeight - WA_H) / 2 + row,\n",
+    "                      pixels, WA_W, rows);\n",
+    "    row += rows;\n",
+    "    if (row == WA_H) row = 0;\n",
+    "  }\n",
+    "};\n",
+  ].join(''),
+};
+// END bundled firmware
+// GIF87a / GIF89a. Parse blocks first so a long animation can be downsampled before display.
+function check(ok,msg='GIF 資料不完整，請換一個可正常播放的 GIF。'){ if(!ok) throw Error(msg) }
+function parseGIF(data){
+  let pos=0;
+  function take(n){check(pos+n<=data.length);pos+=n;return data.subarray(pos-n,pos)}
+  function byte(){check(pos<data.length);return data[pos++]}
+  function word(){return byte()+(byte()<<8)}
+  function palette(flags){return flags&128?take(3*(2<<(flags&7))):null}
+  function blocks(keep){
+    let parts=[],length=0;
+    for(let n;(n=byte())!==0;){let bytes=take(n);if(keep){parts.push(bytes);length+=n}}
+    if(keep){let v=new Uint8Array(length),off=0;for(let part of parts){v.set(part,off);off+=part.length}return v}
+  }
+  check(['GIF87a','GIF89a'].includes(String.fromCharCode(...take(6))),'檔案格式不符，請選擇 GIF 動圖。');
+  let w=word(),h=word(),f=byte(),bg=byte();byte();
+  check(w&&h&&w<=4096&&h<=4096&&w*h<=4200000,'原圖過大，請先將長邊縮到 640 像素左右。');
+  let globalTable=palette(f),frames=[],ms=0,disposal=0,delay=100,transparent=-1,work=0;
+  while(pos<data.length){
+    let kind=byte();
+    if(kind===59) break;
+    if(kind===0) continue;
+    if(kind===33){
+      if(byte()===249){
+        check(byte()===4);let flags=byte(),t=word()*10,index=byte();check(byte()===0);
+        disposal=(flags>>2)&7;transparent=(flags&1)?index:-1;delay=t<20?100:t;
+      }else blocks(false);
+      continue;
+    }
+    check(kind===44);
+    let x=word(),y=word(),width=word(),height=word(),flags=byte();
+    check(width>0&&height>0&&x+width<=w&&y+height<=h);
+    let table=palette(flags)||globalTable,min=byte();check(table&&min>=1&&min<=8);
+    let compressed=blocks(true);work+=width*height;ms+=delay;
+    check(frames.length<800&&work<=240000000&&ms<=30000,'動圖太長或解析度太高。請先擷取 1～4 秒，長邊建議小於 640 像素。');
+    frames.push({x,y,width,height,table,min,compressed,interlaced:!!(flags&64),disposal,transparent,delay});
+    disposal=0;delay=100;transparent=-1;
+  }
+  check(frames.length>1,'這個 GIF 只有一張圖，請選擇會動的 GIF。');
+  return {w,h,bg,globalTable,frames,ms};
+}
+function unLZW(f){
+  let input=f.compressed,limit=f.width*f.height,result=new Uint8Array(limit);
+  let base=1<<f.min,end=base+1,free=end+1,bits=f.min+1;
+  let pre=new Uint16Array(4096),tail=new Uint8Array(4096),stack=new Uint8Array(4097);
+  let acc=0,num=0,i=0,o=0,previous=-1,first=0;
+  while(o<limit){
+    while(num<bits){check(i<input.length);acc|=input[i++]<<num;num+=8}
+    let code=acc&((1<<bits)-1);acc>>>=bits;num-=bits;
+    if(code===base){free=end+1;bits=f.min+1;previous=-1;continue}
+    if(code===end) break;
+    check(code<=free);
+    let p=code,s=0;
+    if(p===free){check(previous!==-1);stack[s++]=first;p=previous}
+    while(p>=base){check(p>end&&p<free&&s<4096);stack[s++]=tail[p];p=pre[p]}
+    first=p;stack[s++]=p;check(o+s<=limit);
+    while(s) result[o++]=stack[--s];
+    if(previous>=0 && free<4096){
+      pre[free]=previous;tail[free]=first;free++;
+      if(free===(1<<bits)&&bits<12) bits++;
+    }
+    previous=code;
+  }
+  check(o===limit);
+  return result;
+}
+function compose(g,rgba,f){
+  let before=f.disposal===3?rgba.slice():null,dc=f.table,indices=unLZW(f),k=0;
+  let passes=f.interlaced?[[0,8],[4,8],[2,4],[1,2]]:[[0,1]];
+  for(let [start,step] of passes){
+    for(let y=start;y<f.height;y+=step){
+      let dest=((y+f.y)*g.w+f.x)*4;
+      for(let x=0;x<f.width;x++,dest+=4){
+        let index=indices[k++];if(index===f.transparent)continue;
+        let j=index*3;check(j+2<dc.length);
+        rgba[dest]=dc[j];rgba[dest+1]=dc[j+1];rgba[dest+2]=dc[j+2];rgba[dest+3]=255;
+      }
+    }
+  }
+  return ()=>{
+    if(before)rgba.set(before);
+    else if(f.disposal===2){
+      for(let y=f.y;y<f.y+f.height;y++){
+        let i=(y*g.w+f.x)*4;rgba.fill(0,i,i+4*f.width);
+      }
+    }
+  };
+}
+function timing(g,fps){
+  let floor=1000/fps;
+  if(g.frames.every(f=>f.delay>=floor))return g.frames.map(f=>f.delay);
+  let n=Math.max(2,Math.min(g.frames.length,Math.floor(g.ms/floor)));
+  let period=Math.max(floor,g.ms/n),out=g.frames.map(()=>0),index=0,until=g.frames[0].delay;
+  for(let j=0;j<n;j++){
+    let t=(j===0?0:(j+0.5)*g.ms/n);
+    while(index+1<out.length&&t>=until)until+=g.frames[++index].delay;
+    out[index]+=Math.round((j+1)*period)-Math.round(j*period);
+  }
+  if(out.filter(Boolean).length===1){out[0]-=Math.round(period);out[out.length-1]=Math.round(period)}
+  return out;
+}
+function canvas2d(w,h,read=false){
+  let cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  let c=cv.getContext('2d',{willReadFrequently:read});c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';return c;
+}
+function dims(w,h,box,scale=1){
+  let s=Math.min(box/w,Math.min(box,168)/h)*scale;
+  return [Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s))];
+}
+function clockYield(){return new Promise(resolve=>setTimeout(resolve,0))}
+async function decodeGIF(g,box,fps,bg,signal,report){
+  let [w,h]=dims(g.w,g.h,box),times=timing(g,fps);
+  let src=canvas2d(g.w,g.h),im=src.createImageData(g.w,g.h),dst=canvas2d(w,h,true),frames=[];
+  for(let i=0;i<g.frames.length;i++){
+    if(signal.aborted)return null;
+    let restore=compose(g,im.data,g.frames[i]);
+    if(times[i]>0){
+      src.putImageData(im,0,0);dst.fillStyle=bg;dst.fillRect(0,0,w,h);dst.drawImage(src.canvas,0,0,w,h);
+      frames.push({im:dst.getImageData(0,0,w,h),ms:times[i]});
+    }
+    restore();
+    if(i%10===9){report(i+1,g.frames.length);await clockYield()}
+  }
+  return {w,h,frames};
+}
+
+// One record per frame. High bit 1 = repeated pixel, 0 = literal RGB565 pixels.
+function pack(img,w,h,ms){
+  let colors=new Uint16Array(w*h),raw=img.data;
+  for(let i=0,k=0;i<colors.length;i++,k+=4){
+    colors[i]=((raw[k]&248)<<8)|((raw[k+1]&252)<<3)|(raw[k+2]>>3);
+  }
+  let bytes=[ms&255,(ms>>8)&255,(ms>>16)&255,(ms>>24)&255];
+  function push(i){let p=colors[i];bytes.push(p&255,p>>8)}
+  for(let y=0;y<h;y++){
+    let j=w*y,end=j+w;
+    while(j<end){
+      let start=j++;
+      if(j<end&&colors[j]===colors[start]){
+        while(j<end&&j-start<128&&colors[j]===colors[start])j++;
+        bytes.push(128|(j-start-1));push(start);
+      }else{
+        while(j<end&&j-start<128&&(j+1===end||colors[j+1]!==colors[j]))j++;
+        bytes.push(j-start-1);
+        for(let n=start;n<j;n++)push(n);
+      }
+    }
+  }
+  return Uint8Array.from(bytes);
+}
+function quantize(img){
+  let a=img.data;
+  for(let i=0;i<a.length;i+=4){
+    a[i]=(a[i]&248)|(a[i]>>5);a[i+1]=(a[i+1]&252)|(a[i+1]>>6);a[i+2]=(a[i+2]&248)|(a[i+2]>>5);
+  }
+}
+// Fit the complete loop. Keep the source dimensions as the upper bound on each resize.
+async function fit(decoded,budget,signal){
+  let scale=1,src=canvas2d(decoded.w,decoded.h);
+  for(let attempt=0;attempt<12;attempt++){
+    let w=Math.max(1,Math.round(decoded.w*scale)),h=Math.max(1,Math.round(decoded.h*scale));
+    let dst=canvas2d(w,h,true),sz=0,frames=[];
+    for(let f of decoded.frames){
+      if(signal.aborted)return null;
+      src.putImageData(f.im,0,0);dst.drawImage(src.canvas,0,0,w,h);
+      let im=dst.getImageData(0,0,w,h),bytes=pack(im,w,h,f.ms);
+      quantize(im);sz+=bytes.length;
+      frames.push({im,bytes,ms:f.ms});
+      if(frames.length%25===0)await clockYield();
+    }
+    if(sz<=budget)return {w,h,frames,sz,scaled:scale<1,ms:frames.reduce((s,i)=>s+i.ms,0)};
+    scale*=Math.min(0.92,Math.sqrt(budget/sz)*0.98);
+  }
+  throw Error('所需容量過大，請縮短動圖或降低幀率。');
+}
+function makeHeader(out){
+  let hex=Array.from({length:256},(_,i)=>'\\x'+i.toString(16).padStart(2,'0'));
+  let parts=['#pragma once\n// Generated RGB565 frame stream. Keep this file with its matching sketch.\n',
+   'enum { WA_W = '+out.w+', WA_H = '+out.h+', WA_NBYTES = '+out.sz+' };\n',
+   'static auto &waBytes =\n'];
+  for(let f of out.frames){
+    let line='';
+    for(let p=0;p<f.bytes.length;p++){
+      line+=hex[f.bytes[p]];
+      if(line.length===256||p===f.bytes.length-1){parts.push('"'+line+'"\n');line=''}
+    }
+  }
+  parts.push(';\n');return parts.join('');
+}
+let crcTable=Uint32Array.from({length:256},(_,n)=>{
+  for(let k=0;k<8;k++)n=(n&1)?0xedb88320^(n>>>1):n>>>1;return n>>>0;
+});
+function crc32(arr){let crc=-1;for(let b of arr)crc=crcTable[(crc^b)&255]^(crc>>>8);return (crc^-1)>>>0}
+// ZIP, stored entries with UTF-8 names. No network or external dependencies.
+function zip(files){
+  let enc=new TextEncoder(),local=[],central=[],off=0,ds=0;
+  function le(n){return [n&255,(n>>>8)&255]}
+  function long(n){return [...le(n),...le(n>>>16)]}
+  let today=new Date(),date=(today.getFullYear()-1980)*512+(today.getMonth()+1)*32+today.getDate();
+  for(let [path,txt] of files){
+    let bytes=enc.encode(txt),name=enc.encode(path);
+    let meta=[...le(20),...le(2048),...le(0),...le(0),...le(date),...long(crc32(bytes)),...long(bytes.length),...long(bytes.length),...le(name.length),0,0];
+    let l=Uint8Array.from([80,75,3,4,...meta,...name]);
+    let c=Uint8Array.from([80,75,1,2,20,0,...meta,0,0,0,0,0,0,0,0,0,0,...long(off),...name]);
+    local.push(l,bytes);central.push(c);ds+=c.length;off+=l.length+bytes.length;
+  }
+  let tail=Uint8Array.from([80,75,5,6,0,0,0,0,...le(files.length),...le(files.length),...long(ds),...long(off),0,0]);
+  return new Blob([...local,...central,tail],{type:'application/zip'});
+}
+function makeSketch(mode,out){
+  let name=mode==='touch'?'PulseSenseTouchGIF':'PCMonitorGIF';
+  let sketch='#define PULSESENSE_WAIT_GIF 1\n'+sources[mode];
+  return {name,zip:zip([
+    [name+'/'+name+'.ino',sketch],
+    [name+'/src/WaitPlayer.h',sources.player],
+    [name+'/src/WaitFrames.h',makeHeader(out)]
+  ])};
+}
+
+let $=id=>document.getElementById(id);
+let preview=$('lcd').getContext('2d'),current=null,sourceFile=null,job=null,paused=!!window.matchMedia('(prefers-reduced-motion: reduce)').matches,step=0,timer;
+function example(box,fps,bg){
+  let [w,h]=dims(210,128,box),c=canvas2d(w,h,true),frames=[];
+  c.scale(w/210,h/128);
+  let pts=[[10,64],[42,64],[50,56],[58,64],[77,64],[83,71],[94,24],[106,100],[116,51],[124,64],[144,64],[155,54],[166,64],[200,64]];
+  function track(x){
+    let i=1;while(i<pts.length-1&&pts[i][0]<x)i++;
+    let [a,b]=pts[i-1],[d,e]=pts[i];return b+(e-b)*(x-a)/(d-a);
+  }
+  for(let k=0;k<fps*2;k++){
+    c.fillStyle=bg;c.fillRect(0,0,210,128);
+    c.fillStyle='#1a3238';
+    for(let x=9;x<=201;x+=12)for(let y=16;y<=112;y+=12)c.fillRect(x,y,1.5,1.5);
+    let head=10+k/(2*fps)*190;c.lineCap='round';
+    for(let x=10;x<200;x++){
+      let d=(head-x+190)%190;
+      c.strokeStyle=d<6?'#eefff6':d<27?'#69f3c2':d<65?'#29bc99':d<100?'#168774':'#16544e';c.lineWidth=2.6;
+      c.beginPath();c.moveTo(x,track(x));c.lineTo(x+1,track(x+1));c.stroke();
+    }
+    c.fillStyle='#d8ffed';c.beginPath();c.arc(head,track(head),4,0,Math.PI*2);c.fill();
+    frames.push({im:c.getImageData(0,0,w,h),ms:Math.round((k+1)*1000/fps)-Math.round(k*1000/fps)});
+  }
+  return {w,h,frames};
+}
+function screen(mode,out,i){
+  let c=preview,touch=mode==='touch';
+  c.fillStyle=touch?'#080c18':'#000000';c.fillRect(0,0,320,240);c.textBaseline='top';
+  c.fillStyle='#edf7f5';c.font='bold 16px monospace';
+  if(touch){
+    c.fillText('PULSESENSE',21,9);
+    c.fillStyle='#42dfaa';c.fillRect(9,7,4,18);
+    c.fillStyle='#9cb6c6';c.fillText('<',10,216);c.fillText('>',300,216);
+    c.font='bold 9px monospace';c.fillText('1/4',290,12);
+    for(let j=0;j<4;j++){c.fillStyle=j?'#213c5a':'#42dfaa';c.fillRect(108+27*j,219,21,7)}
+    c.fillStyle='#ffbf4a';c.fillText('WAIT USB',231,12);
+  }else{
+    c.fillText('PC MONITOR',10,8);
+    c.fillStyle='#ffb030';c.fillText('WAIT USB',218,8);
+  }
+  if(out)c.putImageData(out.frames[i].im,Math.floor((320-out.w)/2),32+Math.floor(((touch?174:208)-out.h)/2));
+}
+function mode(){return $('touch').checked?'touch':'fixed'}
+function play(){
+  clearTimeout(timer);
+  if(!current)return;
+  screen(mode(),current,step);
+  $('toggle').textContent=paused?'播放':'暫停';
+  if(!paused)timer=setTimeout(()=>{step=(step+1)%current.frames.length;play()},current.frames[step].ms);
+}
+function note(text,error=false){$('note').textContent=text;$('note').classList.toggle('error',error)}
+async function refresh(){
+  if(job)job.aborted=true;
+  let signal=job={aborted:false},type=mode(),file=sourceFile,bg=type==='touch'?'#080c18':'#000000';
+  let box=+$('box').value,fps=+$('fps').value;
+  clearTimeout(timer);current=null;step=0;
+  screen(type,null,0);$('toggle').disabled=$('save').disabled=true;
+  $('filename').textContent=file?file.name:'內建範例 · 脈搏波形';
+  $('sketch').textContent=type==='touch'?'PulseSenseTouchGIF.ino':'PCMonitorGIF.ino';
+  for(let key of ['pixels','length','size'])$(key).textContent='—';
+  note('正在處理動畫…');
+  try{
+    let decoded;
+    if(file){
+      check(file.size<=25*1024*1024,'請選擇小於 25 MB 的 GIF。');
+      let data=await file.arrayBuffer();if(signal.aborted)return;
+      let g=parseGIF(new Uint8Array(data));
+      decoded=await decodeGIF(g,box,fps,bg,signal,(a,b)=>note('正在轉換第 '+a+' / '+b+' 幀…'));
+    }else decoded=example(box,fps,bg);
+    if(signal.aborted)return;
+    let out=await fit(decoded,512*1024,signal);
+    if(signal.aborted)return;
+    current=out;
+    $('pixels').textContent=out.w+' × '+out.h;
+    $('length').textContent=+(out.ms/1000).toFixed(2)+' 秒';
+    $('size').textContent=(out.sz/1024).toFixed(1)+' KiB';
+    note(out.scaled?'已自動縮小至 512 KiB 以內。想讓畫面更大，可調低幀率或換短一點的 GIF。':file?'已完成轉換，共 '+out.frames.length+' 幀。透明區域會顯示螢幕底色。':'可以先用內建波形測試，也可以選擇自己的 GIF。');
+    $('toggle').disabled=$('save').disabled=false;play();
+  }catch(e){
+    if(signal.aborted)return;
+    note(e.message||'無法讀取動畫，請換一個 GIF。',true);
+  }
+}
+$('file').onchange=e=>{if(e.target.files[0]){sourceFile=e.target.files[0];refresh()}};
+$('sample').onclick=()=>{sourceFile=null;$('file').value='';refresh()};
+for(let id of ['touch','fixed','box','fps'])$(id).onchange=refresh;
+$('toggle').onclick=()=>{paused=!paused;play()};
+$('save').onclick=()=>{
+  if(!current)return;
+  try{
+    let bundle=makeSketch(mode(),current),link=document.createElement('a'),url=URL.createObjectURL(bundle.zip);
+    link.href=url;link.download=bundle.name+'.zip';document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),45000);
+    note('請解壓縮 '+bundle.name+'.zip，保留 src 資料夾，再開啟 '+bundle.name+'.ino。');
+    $('how').open=true;
+  }catch(e){note('下載未完成。請把這個 HTML 存到電腦後，再用 Chrome 或 Edge 開啟。',true)}
+};
+let drop=$('drop');
+for(let evt of ['dragenter','dragover','dragleave','drop']){
+  drop.addEventListener(evt,e=>{
+    e.preventDefault();drop.classList.toggle('over',evt==='dragover'||evt==='dragenter');
+    if(evt==='drop'&&e.dataTransfer.files.length){sourceFile=e.dataTransfer.files[0];$('file').value='';refresh()}
+  });
+}
+refresh();
+
+})();</script>
+</body>
+</html>

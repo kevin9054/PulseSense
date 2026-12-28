@@ -7,6 +7,12 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+// The middle 174 rows are free while waiting. Keep calibration and navigation visible.
+#ifdef PULSESENSE_WAIT_GIF
+#include "src/WaitPlayer.h"
+WaitPlayer waitPlayer;
+#endif
+
 Adafruit_ILI9341 lcd(10,9,4);
 SPIClass touchBus(HSPI);
 XPT2046_Touchscreen touch(15);
@@ -154,12 +160,19 @@ void drawGraph() {
 }
 void showPage() {
   drawHeader();
+#ifdef PULSESENSE_WAIT_GIF
+  if(!live) { drawFooter(); return; }
+#endif
   if(!page) { for(int i=0;i<3;i++) overview(i); }
   else { details(0); details(1); drawGraph(); }
   drawFooter();
 }
 void clearSession() {
   live=false;
+#ifdef PULSESENSE_WAIT_GIF
+  waitPlayer.reset();
+  lcd.fillRect(0,32,320,174,BG);
+#endif
   head=used=0;
   for(int i=0;i<8;i++) values[i]=peaks[i]=-1;
 }
@@ -185,7 +198,15 @@ void frame(uint32_t now) {
   head=(head+1)%128;
   if(used<128) used++;
   lastFrame=now;
-  if(!live) { live=true; drawHeader(); }
+  if(!live) {
+    live=true;
+#ifdef PULSESENSE_WAIT_GIF
+    showPage();  // Replace the entire animation even if some fields are missing.
+    return;
+#else
+    drawHeader();
+#endif
+  }
   if(page==0) {
     if(changed[0]||changed[1]||changed[2]) overview(0);
     if(changed[3]||changed[4]||changed[5]) overview(1);
@@ -304,4 +325,7 @@ void loop() {
   now=millis();
   if(now-beacon>=1000) {Serial.println("PCMON1"); beacon=now;}
   pollTouch(now);
+#ifdef PULSESENSE_WAIT_GIF
+  if(!live) waitPlayer.tick(lcd,millis(),174);
+#endif
 }

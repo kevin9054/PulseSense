@@ -5,6 +5,9 @@
 #include <iostream>
 #include <sstream>
 #include <cstdlib>
+#include "wait_usb.h"
+
+WaitCapture waiting;
 
 enum { HSPI, INPUT_PULLUP, LOW=0 };
 uint32_t clockMs;
@@ -75,15 +78,21 @@ struct Adafruit_ILI9341 {
   void begin(int){}
   void setRotation(int){}
   void fillScreen(int){}
+  void fillRect(int x,int y,int w,int h,int){assert(x==0 && y==32 && w==320 && h==174);}
   void setTextColor(int){}
   void setCursor(int,int){}
   void print(std::string){}
-  void drawRGBBitmap(int x,int y,uint16_t*,int w,int h){
+  void drawRGBBitmap(int x,int y,uint16_t *p,int w,int h){
+    if(w!=320) { waiting.draw(x,y,p,w,h); return; }
     assert(y>=0 && y+h<=240 && x==0 && w==320 && band.bottom<h);
   }
 };
 
+#ifdef TEST_WAIT_GIF
+#include "PulseSenseTouchGIF/PulseSenseTouchGIF.ino"
+#else
 #include "../firmware/PulseSenseTouch/PulseSenseTouch.ino"
+#endif
 
 void stroke(int x,int y,int u,int v){
   gesture(true,x,y,clockMs+=10);
@@ -114,6 +123,11 @@ void calibrate(int code){
 int main(){
   setup();
   assert(stage==1);
+#ifdef TEST_WAIT_GIF
+  waiting.top=114;
+  waiting.exercise(clockMs,live,loop,[](std::string s){Serial.input=s;loop();});
+  assert(stage==1);
+#endif
   stroke(410,3520,410,3520);stroke(430,3500,430,3500);
   assert(stage==1);
   for(int code=1;code<=4;code++) calibrate(code);
